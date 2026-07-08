@@ -1,0 +1,7 @@
+sia-sim
+sia-dc09-panel-simulator
+sia-dc09-panel-simulator-*
+dist/
+__pycache__/
+.pytest_cache/
+sia-panel-sim-settings.json

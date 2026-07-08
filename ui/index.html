@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIA DC-09 Panel Simulator — by ECOTAX</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="logo-dark.svg">
+      <img id="logo" src="logo.svg" alt="ECOTAX" height="34">
+    </picture>
+    <div>
+      <h1>SIA DC-09 Panel Simulator</h1>
+      <p class="tagline">Pretend to be an alarm panel — fire test signals at any receiver, no hardware needed.</p>
+    </div>
+  </div>
+  <span class="pill" id="conn-pill" title="Connection to the local app">local app</span>
+</header>
+
+<main>
+  <section class="controls">
+
+    <div class="card">
+      <h2>1 · Receiver</h2>
+      <p class="help">Where should the test signal go? Ask your monitoring station / ARC for the IP and port, or use your own receiver.</p>
+      <div class="row">
+        <label class="grow">Host / IP
+          <input id="host" placeholder="e.g. 127.0.0.1" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Port
+          <input id="port" type="number" min="1" max="65535" placeholder="7100">
+        </label>
+        <label>Transport
+          <div class="seg" role="group">
+            <button type="button" id="tcp" class="on">TCP</button><button type="button" id="udp">UDP</button>
+          </div>
+        </label>
+      </div>
+      <div class="row">
+        <label class="grow">Encryption key <span class="hint-inline">— leave empty for plaintext; 16/24/32 chars = AES-128/192/256, exactly as configured on the receiver</span>
+          <input id="key" placeholder="empty = no encryption" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2 · Test signal</h2>
+      <div class="row">
+        <label class="grow">Account ID <span class="hint-inline">— must be configured on the receiver</span>
+          <input id="account" placeholder="e.g. AAA or 1234" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <div class="row">
+        <label class="grow">Event
+          <select id="event"></select>
+        </label>
+        <label>Zone / user nr
+          <input id="zone" type="number" min="1" placeholder="empty = panel">
+        </label>
+      </div>
+      <div class="row">
+        <label>Message format
+          <div class="seg" role="group">
+            <button type="button" id="mt-sia" class="on" title="SIA level-3 data payload">SIA-DCS</button><button type="button" id="mt-adm" title="Contact ID payload over DC-09">ADM-CID</button>
+          </div>
+        </label>
+      </div>
+
+      <details id="advanced">
+        <summary>Advanced</summary>
+        <div class="row">
+          <label class="grow">Raw SIA code <span class="hint-inline">— overrides the picker</span>
+            <input id="rawcode" placeholder="e.g. BA" maxlength="2" spellcheck="false">
+          </label>
+          <label class="grow">Free-text message
+            <input id="message" placeholder="appended after the code" spellcheck="false">
+          </label>
+        </div>
+        <div class="row">
+          <label>Receiver nr (R)
+            <input id="receiver" placeholder="0">
+          </label>
+          <label>Line nr (L)
+            <input id="line" placeholder="0">
+          </label>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button id="send" class="primary">Send test signal</button>
+        <button id="demo">Run demo sequence</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3 · Supervision heartbeat <span class="hint-inline">— optional</span></h2>
+      <p class="help">Real panels check in on a schedule ("NULL" messages). Turn this on to keep the account alive on the receiver.</p>
+      <div class="row middle">
+        <label class="switch">
+          <input type="checkbox" id="hb-on">
+          <span class="track"></span> Send heartbeats
+        </label>
+        <label>every
+          <span class="inline-unit"><input id="hb-int" type="number" min="5" value="30"> s</span>
+        </label>
+        <span id="hb-status" class="hint-inline"></span>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="card log-card">
+    <div class="log-head">
+      <h2>Live log</h2>
+      <span class="legend">
+        <span class="badge ack">ACK</span> accepted ·
+        <span class="badge nak">NAK</span> refused ·
+        <span class="badge timeout">TIMEOUT</span> no answer
+      </span>
+      <button id="clear" class="ghost" title="Clear the log">Clear</button>
+    </div>
+    <div id="log" aria-live="polite">
+      <p class="empty" id="log-empty">Nothing sent yet. Fill in the receiver and press <b>Send test signal</b>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Free tool by <b>ECOTAX</b> — no warranty · signals are sent from this computer only</span>
+  <a href="https://github.com/PiMo131/sia-dc09-panel-simulator" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+
+      - name: Go vet + unit tests
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Build
+        run: CGO_ENABLED=0 go build -o sia-sim .
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Oracle tests vs a real pysiaalarm receiver
+        run: |
+          pip install -r oracle/requirements.txt
+          SIA_SIM_BIN=$PWD/sia-sim python -m pytest oracle/ -v
